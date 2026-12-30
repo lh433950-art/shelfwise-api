@@ -1,6 +1,8 @@
-﻿from sqlalchemy import Column, Index, Integer, String, Text
+from sqlalchemy import Column, Index, Integer, String, Text
 from sqlalchemy.orm import relationship
+
 from app.database import Base
+
 
 class Book(Base):
     __tablename__ = "books"
@@ -12,5 +14,7 @@ class Book(Base):
     publication_year = Column(Integer, nullable=False)
     description = Column(Text, nullable=True)
     copies = relationship("Copy", back_populates="book", cascade="all, delete-orphan")
-    reservations = relationship("Reservation", back_populates="book", cascade="all, delete-orphan")
+    reservations = relationship(
+        "Reservation", back_populates="book", cascade="all, delete-orphan"
+    )
     __table_args__ = (Index("ix_books_genre_author", "genre", "author"),)

@@ -1,14 +1,23 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
+
 from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer
 from sqlalchemy.orm import relationship
+
 from app.database import Base
+
 
 class Loan(Base):
     __tablename__ = "loans"
     id = Column(Integer, primary_key=True, index=True)
-    copy_id = Column(Integer, ForeignKey("copies.id", ondelete="RESTRICT"), nullable=False)
-    member_id = Column(Integer, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
-    borrowed_date = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    copy_id = Column(
+        Integer, ForeignKey("copies.id", ondelete="RESTRICT"), nullable=False
+    )
+    member_id = Column(
+        Integer, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    borrowed_date = Column(
+        DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
+    )
     due_date = Column(DateTime, nullable=False)
     returned_date = Column(DateTime, nullable=True)
     copy = relationship("Copy", back_populates="loans")

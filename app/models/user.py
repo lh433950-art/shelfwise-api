@@ -1,12 +1,16 @@
-﻿import enum
+import enum
+
 from sqlalchemy import Column, Enum, Index, Integer, String
 from sqlalchemy.orm import relationship
+
 from app.database import Base
+
 
 class UserRole(str, enum.Enum):
     MEMBER = "member"
     LIBRARIAN = "librarian"
     ADMIN = "admin"
+
 
 class User(Base):
     __tablename__ = "users"
