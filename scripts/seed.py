@@ -3,12 +3,16 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from passlib.context import CryptContext
+
+import bcrypt
 
 from app.database import SessionLocal
 from app.models import Book, Copy, CopyStatus, Loan, User, UserRole
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+def hash_password(plain_password: str) -> str:
+    password_bytes = plain_password.encode("utf-8")[:72]
+    return bcrypt.hashpw(password_bytes, bcrypt.gensalt()).decode("utf-8")
 
 
 def seed_database():
@@ -17,7 +21,8 @@ def seed_database():
         if db.query(User).first() or db.query(Book).first():
             print("Database already seeded. Skipping.")
             return
-        demo_hash = pwd_context.hash("ShelfWiseDemo123!")
+
+        demo_hash = hash_password("ShelfWiseDemo123!")
         users = [
             User(
                 name="Nadia Qureshi",
@@ -88,6 +93,7 @@ def seed_database():
         ]
         db.add_all(users)
         db.flush()
+
         books_data = [
             (
                 "The Clockmaker of Lahore",
@@ -187,11 +193,19 @@ def seed_database():
             ),
         ]
         books = [
-            Book(title=t, author=a, isbn=i, genre=g, publication_year=y, description=d)
+            Book(
+                title=t,
+                author=a,
+                isbn=i,
+                genre=g,
+                publication_year=y,
+                description=d,
+            )
             for t, a, i, g, y, d in books_data
         ]
         db.add_all(books)
         db.flush()
+
         copies = []
         for idx, book in enumerate(books, start=1):
             num_copies = 3 if idx <= 4 else 2
@@ -206,14 +220,16 @@ def seed_database():
                 )
         db.add_all(copies)
         db.flush()
+
         now = datetime.now(timezone.utc)
         members = [u for u in users if u.role == UserRole.MEMBER]
-        for copy, member in [
+        loan_pairs = [
             (copies[0], members[0]),
             (copies[3], members[1]),
             (copies[6], members[2]),
             (copies[9], members[3]),
-        ]:
+        ]
+        for copy, member in loan_pairs:
             copy.status = CopyStatus.ON_LOAN
             db.add(
                 Loan(
@@ -224,6 +240,7 @@ def seed_database():
                     returned_date=None,
                 )
             )
+
         db.commit()
         print("Seeded 11 users, 12 books, 28 copies, and 4 loans.")
     except Exception as exc:
