@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.config import settings
 from app.exceptions import AppError
-from app.routes import books, health
+from app.routes import books, copies, health
 from app.schemas.common import fail
 
 logger = logging.getLogger(__name__)
@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(title=settings.app_name)
 app.include_router(health.router)
 app.include_router(books.router)
+app.include_router(copies.router)
 
 
 @app.exception_handler(AppError)
